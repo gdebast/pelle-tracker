@@ -15,3 +15,8 @@
 3. .venv\Scripts\Activate.ps1
 4. uvicorn app.main:app --reload
 5. Swagger: http://localhost:8000/docs
+
+# how to run the test
+
+1. cd backend
+2. pytest
