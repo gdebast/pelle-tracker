@@ -6,14 +6,15 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import INGRESS_GATEWAY, INGRESS_ONLY, STATIC_DIR
-from .db import Base, engine
-from .routes import router
-
+from .Database.db import engine
+from .Database.InventoryContributionDb import InventoryContributionDb
+from .WebApi.InventoryContributionRouter import inventoryContributionRouter
+from .WebApi.InventoryRouter import inventoryRouter
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Runs once at startup: create the tables if they do not exist yet.
-    Base.metadata.create_all(engine)
+    InventoryContributionDb.metadata.create_all(engine)
     yield
 
 
@@ -32,7 +33,8 @@ def health():
     return {"status": "ok"}
 
 
-app.include_router(router)
+app.include_router(inventoryContributionRouter)
+app.include_router(inventoryRouter)
 
 # Must stay LAST: the "/" mount catches everything not matched above.
 if os.path.isdir(STATIC_DIR):
