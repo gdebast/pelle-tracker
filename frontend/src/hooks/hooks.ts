@@ -1,22 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type InventoryContributionRequest } from "./api";
-
-const keys = {
-  all: ["root"] as const,
-  inventoryContributions: () => [...keys.all, "contributions"],
-  inventory: () => [...keys.all, "inventory"],
-};
+import { api, type InventoryContributionRequest } from "../api";
+import { queryKeys } from "./querykeys";
 
 export function useInventoryContributions() {
   return useQuery({
-    queryKey: keys.inventoryContributions(),
+    queryKey: queryKeys.inventoryContributions(),
     queryFn: api.getInventoryContributions,
   });
 }
 
 export function useInventory() {
   return useQuery({
-    queryKey: keys.inventory(),
+    queryKey: queryKeys.inventory(),
     queryFn: api.getInventory,
   });
 }
@@ -28,7 +23,7 @@ export function useCreateInventoryContribution() {
       api.createInventoryContribution(r),
     onSuccess: () =>
       qc.invalidateQueries({
-        queryKey: keys.all,
+        queryKey: queryKeys.all,
       }),
   });
 }
@@ -39,7 +34,7 @@ export function useDeleteInventoryContribution() {
     mutationFn: (id: number) => api.removeInventoryContribution(id),
     onSuccess: () =>
       qc.invalidateQueries({
-        queryKey: keys.all,
+        queryKey: queryKeys.all,
       }),
   });
 }

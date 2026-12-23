@@ -1,6 +1,7 @@
 // NOTE: no leading slash! "api/records" is resolved relative to the page URL,
 // which is what makes the app work behind Home Assistant ingress.
 const INVENTORY_CONTRIBUTIONS = "api/inventorycontributions";
+const INVENTORY_CONTRIBUTIONS_BULK = "api/inventorycontributions/bulk";
 const INVENTORY = "api/inventory";
 
 export type InventoryContributionsResponse = {
@@ -48,6 +49,11 @@ export const api = {
   createInventoryContribution: (r: InventoryContributionRequest) =>
     request<InventoryContributionsResponse>(
       INVENTORY_CONTRIBUTIONS,
+      json("POST", r),
+    ),
+  createInventoryContributions: (r: InventoryContributionRequest[]) =>
+    request<InventoryContributionsResponse[]>(
+      INVENTORY_CONTRIBUTIONS_BULK,
       json("POST", r),
     ),
   updateInventoryContribution: (id: number, r: InventoryContributionRequest) =>

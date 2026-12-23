@@ -6,7 +6,9 @@ import {
   useDeleteInventoryContribution,
   useInventoryContributions,
   useInventory,
-} from "./hooks";
+} from "./hooks/hooks";
+import { ImportInventoryContributionInput } from "./components/ImportInventoryContributionInput";
+import { useCreateInventoryContributions } from "./hooks/useCreateInventoryContributions";
 
 export default function App() {
   const {
@@ -21,9 +23,7 @@ export default function App() {
   } = useInventory();
   const create = useCreateInventoryContribution();
   const remove = useDeleteInventoryContribution();
-
-  console.log("inventory", inventory);
-  console.log("inventoryContributions", inventoryContributions);
+  const creates = useCreateInventoryContributions();
 
   return (
     <main>
@@ -47,6 +47,20 @@ export default function App() {
       />
       {create.error && (
         <p role="alert">Could not save: {create.error.message}</p>
+      )}
+      <ImportInventoryContributionInput
+        onFileSelected={creates.importInventoryContributions}
+        disable={creates.isImportPending}
+      />
+      {creates.errors && (
+        <>
+          <p role="alert">Error while importing</p>
+          <ul>
+            {creates.errors.map((err) => (
+              <li>{err}</li>
+            ))}
+          </ul>
+        </>
       )}
       {inventoryContributions && (
         <InventoryContributionTable

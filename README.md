@@ -16,7 +16,12 @@
 4. uvicorn app.main:app --reload
 5. Swagger: http://localhost:8000/docs
 
-# how to run the test
+# how to run the backend tests
 
 1. cd backend
 2. pytest
+
+# how to run the front-end
+
+1. cd frontend
+2. npm run dev
