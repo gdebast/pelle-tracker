@@ -15,7 +15,9 @@ type Props = { inventory: InventoryResponse };
 
 export function InventoryChart({ inventory }: Props) {
   if (inventory.points.length === 0) {
-    return <p>No records yet. Add your first one below.</p>;
+    return (
+      <p aria-label="no data">No records yet. Add your first one below.</p>
+    );
   }
 
   const data = toChartPoints(inventory);

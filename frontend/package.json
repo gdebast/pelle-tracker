@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "ct": "playwright test -c playwright-ct.config.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",
