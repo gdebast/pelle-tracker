@@ -2,31 +2,43 @@ import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..Database.db import get_db
 from ..Database.InventoryContributionDb import InventoryContributionDb
 from .InventoryContributionResponse import InventoryContributionResponse
 from .InventoryContributionRequest import InventoryContributionRequest
+from .InventoryContributionsResponse import InventoryContributionsResponse
 
 inventoryContributionRouter = APIRouter(prefix="/api/inventorycontributions", tags=["inventorycontributions"])
 
 DbSession = Annotated[Session, Depends(get_db)]
 
 
-@inventoryContributionRouter.get("", response_model=list[InventoryContributionResponse])
+@inventoryContributionRouter.get("", response_model=InventoryContributionsResponse)
 def list_records(
     db: DbSession,
     date_from: datetime.date | None = None,
     date_to: datetime.date | None = None,
+    top: int | None = None,
+    skip: int | None = None
 ):
-    stmt = select(InventoryContributionDb).order_by(InventoryContributionDb.date, InventoryContributionDb.id)
+
+    count_stmt = select(func.count()).select_from(InventoryContributionDb)
+    count = db.scalar(count_stmt)
+    
+    stmt = select(InventoryContributionDb).order_by(InventoryContributionDb.date.desc(), InventoryContributionDb.id)
     if date_from:
         stmt = stmt.where(InventoryContributionDb.date >= date_from)
     if date_to:
         stmt = stmt.where(InventoryContributionDb.date <= date_to)
-    return db.scalars(stmt).all()
+    if skip:
+        stmt = stmt.offset(skip)
+    if top:
+        stmt = stmt.limit(top)
+    inventoryContributions = db.scalars(stmt).all()
+    return InventoryContributionsResponse(contributions=inventoryContributions, count=count)
 
 
 @inventoryContributionRouter.post("", response_model=InventoryContributionResponse, status_code=201)

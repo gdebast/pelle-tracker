@@ -64,7 +64,7 @@ export default function App() {
       )}
       {inventoryContributions && (
         <InventoryContributionTable
-          records={inventoryContributions}
+          records={inventoryContributions.contributions}
           onDelete={(id) => remove.mutate(id)}
         />
       )}

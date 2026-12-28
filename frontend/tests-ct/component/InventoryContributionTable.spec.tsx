@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/experimental-ct-react";
 import { InventoryContributionTable } from "../../src/components/InventoryContributionTable";
-import { InventoryContributionsResponse } from "../../src/api";
+import { InventoryContributionResponse } from "../../src/api";
 
-test("Inventory contributions are listed and sorted by date decreasing", async ({
+test("Inventory contributions are listed and presented as given by backend", async ({
   mount,
 }) => {
-  const inventoryContributions: InventoryContributionsResponse[] = [
+  const inventoryContributions: InventoryContributionResponse[] = [
     { id: 1, quantity: 1, date: "2026-01-01" },
     { id: 2, quantity: 2, date: "2026-01-02" },
   ];
@@ -23,24 +23,24 @@ test("Inventory contributions are listed and sorted by date decreasing", async (
   expect(headerRow.getByRole("columnheader", { name: "Bags" })).toBeVisible();
   const firstContribution = rows.nth(1);
   expect(
-    firstContribution.getByRole("cell", { name: "02 Jan 26" }),
+    firstContribution.getByRole("cell", { name: "01 Jan 26" }),
   ).toBeVisible();
   expect(
-    firstContribution.getByRole("cell", { name: "2", exact: true }),
+    firstContribution.getByRole("cell", { name: "1", exact: true }),
   ).toBeVisible();
   const secondContribution = rows.nth(2);
   expect(
-    secondContribution.getByRole("cell", { name: "01 Jan 26" }),
+    secondContribution.getByRole("cell", { name: "02 Jan 26" }),
   ).toBeVisible();
   expect(
-    secondContribution.getByRole("cell", { name: "1", exact: true }),
+    secondContribution.getByRole("cell", { name: "2", exact: true }),
   ).toBeVisible();
 });
 
 test("Pressing delete button deletes one inventory contribution", async ({
   mount,
 }) => {
-  let inventoryContributions: InventoryContributionsResponse[] = [
+  let inventoryContributions: InventoryContributionResponse[] = [
     { id: 1, quantity: 1, date: "2026-01-01" },
   ];
   const onDelete = (id: number) => {

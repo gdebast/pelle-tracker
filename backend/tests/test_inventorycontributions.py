@@ -3,7 +3,7 @@ from tests.helper import make
 def test_list_is_empty_at_start(client):
     r = client.get("/api/inventorycontributions")
     assert r.status_code == 200
-    assert r.json() == []
+    assert r.json() == {"count":0, "contributions":[]}
 
 
 def test_create_returns_the_record_with_an_id(client):
@@ -17,8 +17,10 @@ def test_list_is_sorted_by_date_not_by_insertion(client):
     make(client, "2026-03-01", 5)
     make(client, "2026-01-01", 30)
     make(client, "2026-02-01", 15)
-    dates = [r["date"] for r in client.get("/api/inventorycontributions").json()]
-    assert dates == ["2026-01-01", "2026-02-01", "2026-03-01"]
+    response = client.get("/api/inventorycontributions").json()
+    assert response["count"] == 3
+    dates = [contr["date"] for contr in response["contributions"]]
+    assert dates == ["2026-03-01", "2026-02-01", "2026-01-01"]
 
 
 def test_date_filter(client):
@@ -26,8 +28,28 @@ def test_date_filter(client):
     make(client, "2026-02-01")
     make(client, "2026-03-01")
     r = client.get("/api/inventorycontributions", params={"date_from": "2026-02-01", "date_to": "2026-02-28"})
-    assert [x["date"] for x in r.json()] == ["2026-02-01"]
+    assert [x["date"] for x in r.json()["contributions"]] == ["2026-02-01"]
 
+def test_top_filter(client):
+    make(client, "2026-03-01", 5)
+    make(client, "2026-01-01", 30)
+    make(client, "2026-02-01", 15)
+    r = client.get("/api/inventorycontributions", params={"top": 1})
+    assert [x["date"] for x in r.json()["contributions"]] == ["2026-03-01"]
+
+def test_skip_filter(client):
+    make(client, "2026-03-01", 5)
+    make(client, "2026-01-01", 30)
+    make(client, "2026-02-01", 15)
+    r = client.get("/api/inventorycontributions", params={"skip": 2})
+    assert [x["date"] for x in r.json()["contributions"]] == ["2026-01-01"]
+
+def test_top_skip_filter(client):
+    make(client, "2026-03-01", 5)
+    make(client, "2026-01-01", 30)
+    make(client, "2026-02-01", 15)
+    r = client.get("/api/inventorycontributions", params={"top": 1,"skip": 1})
+    assert [x["date"] for x in r.json()["contributions"]] == ["2026-02-01"]
 
 def test_invalid_date_is_rejected(client):
     r = client.post("/api/inventorycontributions", json={"date": "not-a-date", "bags": 3})
@@ -54,7 +76,7 @@ def test_update_unknown_id_is_404(client):
 def test_delete(client):
     created = make(client)
     assert client.delete(f"/api/inventorycontributions/{created['id']}").status_code == 204
-    assert client.get("/api/inventorycontributions").json() == []
+    assert client.get("/api/inventorycontributions").json() == {"count":0, "contributions":[]}
 
 
 def test_delete_unknown_id_is_404(client):

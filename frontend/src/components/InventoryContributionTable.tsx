@@ -1,17 +1,15 @@
-import type { InventoryContributionsResponse } from "../api";
+import type { InventoryContributionResponse } from "../api";
 import { formatDate } from "./utils/formatDate";
 import { toTime } from "./utils/toTime";
 
 type Props = {
-  records: InventoryContributionsResponse[];
+  records: InventoryContributionResponse[];
   onDelete: (id: number) => void;
 };
 
 export function InventoryContributionTable({ records, onDelete }: Props) {
-  // Newest first. [...records] copies the array: sort() mutates, and props must not be mutated.
-  const rows = [...records].sort(
-    (a, b) => b.date.localeCompare(a.date) || b.id - a.id,
-  );
+  // [...records] copies the array. props must not be mutated.
+  const rows = [...records];
 
   return (
     <table>

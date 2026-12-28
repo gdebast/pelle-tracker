@@ -28,6 +28,4 @@ test("load records, adding, deleting and view it in table and chart", async ({
   await expect(noDataParagraph).toHaveText(
     "No records yet. Add your first one below.",
   );
-
-  await page.pause();
 });

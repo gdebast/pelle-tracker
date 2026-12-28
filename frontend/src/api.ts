@@ -5,13 +5,18 @@ const INVENTORY_CONTRIBUTIONS_BULK = "api/inventorycontributions/bulk";
 const INVENTORY = "api/inventory";
 
 export type InventoryContributionsResponse = {
+  count: number;
+  contributions: InventoryContributionResponse[];
+};
+
+export type InventoryContributionResponse = {
   id: number;
   date: string; // "YYYY-MM-DD"
   quantity: number;
 };
 
 export type InventoryContributionRequest = Omit<
-  InventoryContributionsResponse,
+  InventoryContributionResponse,
   "id"
 >;
 
@@ -44,20 +49,20 @@ const json = (method: string, body: unknown): RequestInit => ({
 
 export const api = {
   getInventoryContributions: () =>
-    request<InventoryContributionsResponse[]>(INVENTORY_CONTRIBUTIONS),
+    request<InventoryContributionsResponse>(INVENTORY_CONTRIBUTIONS),
   getInventory: () => request<InventoryResponse>(INVENTORY),
   createInventoryContribution: (r: InventoryContributionRequest) =>
-    request<InventoryContributionsResponse>(
+    request<InventoryContributionResponse>(
       INVENTORY_CONTRIBUTIONS,
       json("POST", r),
     ),
   createInventoryContributions: (r: InventoryContributionRequest[]) =>
-    request<InventoryContributionsResponse[]>(
+    request<InventoryContributionResponse[]>(
       INVENTORY_CONTRIBUTIONS_BULK,
       json("POST", r),
     ),
   updateInventoryContribution: (id: number, r: InventoryContributionRequest) =>
-    request<InventoryContributionsResponse>(
+    request<InventoryContributionResponse>(
       `${INVENTORY_CONTRIBUTIONS}/${id}`,
       json("PUT", r),
     ),

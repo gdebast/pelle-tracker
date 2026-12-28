@@ -2,23 +2,23 @@ import { type Page } from "playwright";
 
 import {
   InventoryContributionRequest,
-  InventoryContributionsResponse,
+  InventoryContributionResponse,
   InventoryPoint,
   InventoryResponse,
 } from "../src/api";
 
 export async function createMockServer(page: Page) {
   let nextId = 0;
-  let db: InventoryContributionsResponse[] = [];
+  let db: InventoryContributionResponse[] = [];
   await page.route("**/api/inventorycontributions", async (route) => {
     const request = route.request();
     if (request.method() === "POST") {
       const body = request.postDataJSON() as InventoryContributionRequest;
-      const created: InventoryContributionsResponse = { id: nextId++, ...body };
+      const created: InventoryContributionResponse = { id: nextId++, ...body };
       db = [...db, created];
       return route.fulfill({ status: 201, json: created });
     }
-    return route.fulfill({ json: db });
+    return route.fulfill({ json: { count: db.length, contributions: db } });
   });
 
   await page.route("**/api/inventorycontributions/*", async (route) => {
