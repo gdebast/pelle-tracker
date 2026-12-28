@@ -8,7 +8,7 @@
 6. Wait for HA core to be downloaded
 7. Open `http://localhost:7123/`
 
-# Run only the backend
+# how to run the backend locally
 
 1. cd backend
 2. powershell
@@ -21,7 +21,26 @@
 1. cd backend
 2. pytest
 
-# how to run the front-end
+# how to run the front-end locally
+
+1. run the backend locally
+2. cd frontend
+3. npm run dev
+
+# how to run playwright component test
 
 1. cd frontend
-2. npm run dev
+2. npm run ct
+
+# how to run playwright end-to-end test
+
+1. run local docker container
+2. cd frontend
+3. npm run e2e
+
+# how to run local docker container
+
+1. start docker desktop
+2. powershell
+3. docker build -t local/pellet-tracker .
+4. docker run --rm -p 8099:8099 -e INGRESS_ONLY=false -v ${PWD}/.data:/data local/pellet-tracker
