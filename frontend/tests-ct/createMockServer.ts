@@ -27,6 +27,21 @@ export async function createMockServer(page: Page) {
     return route.fulfill({ status: 204 });
   });
 
+  await page.route("**/api/inventorycontributions?*", async (route) => {
+    const url = new URL(route.request().url());
+    const top = Number(url.searchParams.get("top"));
+    const skip = Number(url.searchParams.get("skip"));
+    const contributions: InventoryContributionResponse[] = [];
+    db.forEach((contr, index) => {
+      if (index + 1 > skip && index + 1 <= top + skip) {
+        contributions.push(contr);
+      }
+    });
+    return route.fulfill({
+      json: { count: db.length, contributions: contributions },
+    });
+  });
+
   await page.route("**/api/inventory", async (route) => {
     const inventoryPoints: InventoryPoint[] = [];
     let inventory = 0;

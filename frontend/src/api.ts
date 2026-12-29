@@ -4,6 +4,11 @@ const INVENTORY_CONTRIBUTIONS = "api/inventorycontributions";
 const INVENTORY_CONTRIBUTIONS_BULK = "api/inventorycontributions/bulk";
 const INVENTORY = "api/inventory";
 
+type GetInventoryContributionsRequest = {
+  top: number;
+  skip: number;
+};
+
 export type InventoryContributionsResponse = {
   count: number;
   contributions: InventoryContributionResponse[];
@@ -48,8 +53,10 @@ const json = (method: string, body: unknown): RequestInit => ({
 });
 
 export const api = {
-  getInventoryContributions: () =>
-    request<InventoryContributionsResponse>(INVENTORY_CONTRIBUTIONS),
+  getInventoryContributions: (r: GetInventoryContributionsRequest) =>
+    request<InventoryContributionsResponse>(
+      `${INVENTORY_CONTRIBUTIONS}?top=${r.top}&skip=${r.skip}`,
+    ),
   getInventory: () => request<InventoryResponse>(INVENTORY),
   createInventoryContribution: (r: InventoryContributionRequest) =>
     request<InventoryContributionResponse>(

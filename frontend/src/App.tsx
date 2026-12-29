@@ -1,42 +1,23 @@
 import { NewInventoryContributionForm } from "./components/NewInventoryContributionForm";
-import { InventoryContributionTable } from "./components/InventoryContributionTable";
 import { InventoryChart } from "./components/InventoryChart";
-import {
-  useCreateInventoryContribution,
-  useDeleteInventoryContribution,
-  useInventoryContributions,
-  useInventory,
-} from "./hooks/hooks";
+import { useCreateInventoryContribution, useInventory } from "./hooks/hooks";
 import { ImportInventoryContributionInput } from "./components/ImportInventoryContributionInput";
 import { useCreateInventoryContributions } from "./hooks/useCreateInventoryContributions";
+import { InventoryContributionPagedTable } from "./components/InventoryContributionPagedTable";
 
 export default function App() {
-  const {
-    data: inventoryContributions,
-    isPending: isInventoryContributionPending,
-    error: inventoryContributionError,
-  } = useInventoryContributions();
   const {
     data: inventory,
     isPending: isInventoryPending,
     error: inventoryError,
   } = useInventory();
   const create = useCreateInventoryContribution();
-  const remove = useDeleteInventoryContribution();
   const creates = useCreateInventoryContributions();
 
   return (
     <main>
       <h1>Pellet inventory</h1>
-      {(isInventoryContributionPending || isInventoryPending) && (
-        <p>Loading...</p>
-      )}
-      {inventoryContributionError && (
-        <p role="alert">
-          Could not load inventory contributions:{" "}
-          {inventoryContributionError.message}
-        </p>
-      )}
+      {isInventoryPending && <p>Loading inventory...</p>}
       {inventoryError && (
         <p role="alert">Could not load inventory: {inventoryError.message}</p>
       )}
@@ -62,12 +43,7 @@ export default function App() {
           </ul>
         </>
       )}
-      {inventoryContributions && (
-        <InventoryContributionTable
-          records={inventoryContributions.contributions}
-          onDelete={(id) => remove.mutate(id)}
-        />
-      )}
+      <InventoryContributionPagedTable />
     </main>
   );
 }

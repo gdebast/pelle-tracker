@@ -2,13 +2,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type InventoryContributionRequest } from "../api";
 import { queryKeys } from "./querykeys";
 
-export function useInventoryContributions() {
-  return useQuery({
-    queryKey: queryKeys.inventoryContributions(),
-    queryFn: api.getInventoryContributions,
-  });
-}
-
 export function useInventory() {
   return useQuery({
     queryKey: queryKeys.inventory(),
