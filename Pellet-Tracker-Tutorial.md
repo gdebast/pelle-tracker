@@ -306,10 +306,10 @@ You now have the pieces. The next step needs a running HA, which is milestone 4.
 
 ### Checkpoint 0
 
-- [ ] The app appears under the local apps in your dev HA, and starts.
-- [ ] "Show in sidebar" is on, and the panel shows "Hello from my app".
-- [ ] The page shows `172.30.32.2` as the caller IP. This is the ingress gateway; milestone 3 uses it as a security rule.
-- [ ] `X-Ingress-Path` is a long path containing a random token. This is why the frontend must use relative URLs (milestone 2).
+- [x] The app appears under the local apps in your dev HA, and starts.
+- [x] "Show in sidebar" is on, and the panel shows "Hello from my app".
+- [x] The page shows `172.30.32.2` as the caller IP. This is the ingress gateway; milestone 3 uses it as a security rule.
+- [x] `X-Ingress-Path` is a long path containing a random token. This is why the frontend must use relative URLs (milestone 2).
 
 ---
 
