@@ -1,6 +1,6 @@
 # Pellet tracker: build a Home Assistant app with FastAPI and React
 
-A step-by-step tutorial. You build a small web app that stores pellet inventory records (a date and a number of bags), draws the inventory over time as a chart, and lets you add records. It runs as an **app** (called an *add-on* before 2026) inside Home Assistant (HA), so it appears in the sidebar of the web UI and of the phone app.
+A step-by-step tutorial. You build a small web app that stores pellet inventory records (a date and a number of bags), draws the inventory over time as a chart, and lets you add records. It runs as an **app** (called an _add-on_ before 2026) inside Home Assistant (HA), so it appears in the sidebar of the web UI and of the phone app.
 
 The project is also a learning vehicle. Each chapter points to your own notes when you already know the topic, and explains the topic in the text when you do not (mostly Python, FastAPI, Docker and HA).
 
@@ -34,18 +34,18 @@ Stack: Python + FastAPI + SQLAlchemy + SQLite (backend), React + TypeScript + Vi
 
 Every milestone ends with a **Checkpoint**: a short list that must be true before you move on. If a checkpoint fails, fix it there. Do not carry the problem forward.
 
-| # | Milestone | You are done when |
-|---|---|---|
-| 0 | Dev environment and walking skeleton | A trivial page shows up through ingress in a local HA |
-| 1 | Backend | The API passes your manual checklist and `pytest` |
-| 2 | Frontend | The UI works against the real backend and the Playwright component tests are green |
-| 3 | Package as one container | The built app works behind a fake ingress, and an end-to-end test passes |
-| 4 | Run in the local HA dev instance | The panel works inside a real (local) HA |
-| 5 | Production on your Nabu Casa device | The panel works on web and phone, with your real data |
-| 6 | Publish `sensor.pellet_bags` (optional) | The sensor updates when you add a record |
-| 7 | Swap SQLite for Postgres (optional) | The same tests pass on Postgres and your data is migrated |
-| 8 | Quality and maintenance | One command runs all tests; backup and update flow are tested |
-| 9 | Growing the project | You have a design sketch for the next feature |
+| #   | Milestone                               | You are done when                                                                  |
+| --- | --------------------------------------- | ---------------------------------------------------------------------------------- |
+| 0   | Dev environment and walking skeleton    | A trivial page shows up through ingress in a local HA                              |
+| 1   | Backend                                 | The API passes your manual checklist and `pytest`                                  |
+| 2   | Frontend                                | The UI works against the real backend and the Playwright component tests are green |
+| 3   | Package as one container                | The built app works behind a fake ingress, and an end-to-end test passes           |
+| 4   | Run in the local HA dev instance        | The panel works inside a real (local) HA                                           |
+| 5   | Production on your Nabu Casa device     | The panel works on web and phone, with your real data                              |
+| 6   | Publish `sensor.pellet_bags` (optional) | The sensor updates when you add a record                                           |
+| 7   | Swap SQLite for Postgres (optional)     | The same tests pass on Postgres and your data is migrated                          |
+| 8   | Quality and maintenance                 | One command runs all tests; backup and update flow are tested                      |
+| 9   | Growing the project                     | You have a design sketch for the next feature                                      |
 
 Milestones 0 to 5 are the core. 6 to 9 are independent and can be done in any order.
 
@@ -61,7 +61,7 @@ A reference looks like this: `📚 React/React.md › Handling side effects (L11
 
 **Commands.** You are on Windows. Commands work in PowerShell unless noted. Where Linux/macOS differs, both are shown. In PowerShell, `curl` is an alias of another command, so this tutorial writes `curl.exe`.
 
-**Names.** Home Assistant renamed *add-ons* to *apps*. The 2026 docs and UI say **apps**; older articles and the HA folder names in old posts say add-ons. The tutorial says "app".
+**Names.** Home Assistant renamed _add-ons_ to _apps_. The 2026 docs and UI say **apps**; older articles and the HA folder names in old posts say add-ons. The tutorial says "app".
 
 ### 0.4 What was verified, and what was not
 
@@ -79,15 +79,15 @@ The code in this tutorial was run before being written here:
 
 ### 1.1 Home Assistant vocabulary
 
-| Term | Meaning here |
-|---|---|
-| **App** (add-on) | A Docker container that HA OS runs for you, described by a `config.yaml` and a `Dockerfile` |
-| **Local app** | An app you copy to the device yourself instead of installing it from a store |
-| **Supervisor** | The HA OS service that builds, starts and stops apps, and injects their environment |
-| **Ingress** | HA forwards browser requests for the panel to your container. The browser only knows the HA address; HA has already checked the login |
-| **Entity / sensor** | A named value in HA (`sensor.pellet_bags` = 42) that dashboards and automations can use. Milestone 6 only |
+| Term                 | Meaning here                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **App** (add-on)     | A Docker container that HA OS runs for you, described by a `config.yaml` and a `Dockerfile`                                           |
+| **Local app**        | An app you copy to the device yourself instead of installing it from a store                                                          |
+| **Supervisor**       | The HA OS service that builds, starts and stops apps, and injects their environment                                                   |
+| **Ingress**          | HA forwards browser requests for the panel to your container. The browser only knows the HA address; HA has already checked the login |
+| **Entity / sensor**  | A named value in HA (`sensor.pellet_bags` = 42) that dashboards and automations can use. Milestone 6 only                             |
 | **Long-lived token** | A password-like string you create in your HA profile so an external program can call the HA API. You do not need one in this tutorial |
-| **Supervisor token** | A token HA injects in your app as `SUPERVISOR_TOKEN`, to call the HA API from inside the app. Milestone 6 only |
+| **Supervisor token** | A token HA injects in your app as `SUPERVISOR_TOKEN`, to call the HA API from inside the app. Milestone 6 only                        |
 
 Two different REST APIs exist, do not mix them up: **your** FastAPI (`/api/records`, used by your React code through ingress) and **HA's** API (`/api/states/...`, used by your Python code in milestone 6).
 
@@ -97,26 +97,26 @@ Two different REST APIs exist, do not mix them up: **your** FastAPI (`/api/recor
 
 You know the concepts; only the syntax changes. Keep this table open during milestone 1.
 
-| TypeScript | Python | Note |
-|---|---|---|
-| `const x = 1` | `x = 1` | No keyword. Names are `snake_case`, classes `PascalCase` |
-| `{ a: 1 }` object | `{"a": 1}` dict | Access with `d["a"]`, not `d.a` |
-| `[1, 2]` array | `[1, 2]` list | `len(xs)`, `xs.append(3)` |
-| `null` / `undefined` | `None` | Compare with `is None`, not `== None` |
-| `true` / `false` | `True` / `False` | Capital first letter |
-| `` `Hi ${name}` `` | `f"Hi {name}"` | f-string |
-| `x => x * 2` | `lambda x: x * 2` | One expression only; use `def` for more |
-| `xs.map(f)` | `[f(x) for x in xs]` | List comprehension |
-| `{ ... }` blocks | indentation | 4 spaces. The indentation **is** the block |
-| `import { a } from "./m"` | `from .m import a` | The dot means "same package" |
-| `try / catch (e)` | `try / except ValueError as e` | `raise` instead of `throw` |
-| `interface User { id: number }` | `class User(BaseModel): id: int` | Pydantic: types **checked at runtime** |
-| `a?: string` | `a: str \| None = None` | |
-| `async/await` | `async def` / `await` | FastAPI also accepts plain `def` (runs it in a thread pool). This tutorial uses plain `def` for database code |
-| `@Decorator` | `@decorator` | A function that wraps a function. FastAPI routes are decorators: `@router.get("")` |
-| `npm` + `package.json` | `pip` + `requirements.txt` | |
-| `node_modules/` | virtual environment `.venv/` | Per-project packages; you activate it in the terminal |
-| `tsc` types erased | type hints ignored by Python itself | Only libraries (Pydantic, FastAPI, SQLAlchemy) read them at runtime |
+| TypeScript                      | Python                              | Note                                                                                                          |
+| ------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `const x = 1`                   | `x = 1`                             | No keyword. Names are `snake_case`, classes `PascalCase`                                                      |
+| `{ a: 1 }` object               | `{"a": 1}` dict                     | Access with `d["a"]`, not `d.a`                                                                               |
+| `[1, 2]` array                  | `[1, 2]` list                       | `len(xs)`, `xs.append(3)`                                                                                     |
+| `null` / `undefined`            | `None`                              | Compare with `is None`, not `== None`                                                                         |
+| `true` / `false`                | `True` / `False`                    | Capital first letter                                                                                          |
+| `` `Hi ${name}` ``              | `f"Hi {name}"`                      | f-string                                                                                                      |
+| `x => x * 2`                    | `lambda x: x * 2`                   | One expression only; use `def` for more                                                                       |
+| `xs.map(f)`                     | `[f(x) for x in xs]`                | List comprehension                                                                                            |
+| `{ ... }` blocks                | indentation                         | 4 spaces. The indentation **is** the block                                                                    |
+| `import { a } from "./m"`       | `from .m import a`                  | The dot means "same package"                                                                                  |
+| `try / catch (e)`               | `try / except ValueError as e`      | `raise` instead of `throw`                                                                                    |
+| `interface User { id: number }` | `class User(BaseModel): id: int`    | Pydantic: types **checked at runtime**                                                                        |
+| `a?: string`                    | `a: str \| None = None`             |                                                                                                               |
+| `async/await`                   | `async def` / `await`               | FastAPI also accepts plain `def` (runs it in a thread pool). This tutorial uses plain `def` for database code |
+| `@Decorator`                    | `@decorator`                        | A function that wraps a function. FastAPI routes are decorators: `@router.get("")`                            |
+| `npm` + `package.json`          | `pip` + `requirements.txt`          |                                                                                                               |
+| `node_modules/`                 | virtual environment `.venv/`        | Per-project packages; you activate it in the terminal                                                         |
+| `tsc` types erased              | type hints ignored by Python itself | Only libraries (Pydantic, FastAPI, SQLAlchemy) read them at runtime                                           |
 
 Three things that surprise TS developers:
 
@@ -200,14 +200,14 @@ A **session** is one conversation with the database: you add objects, then `comm
 
 ### 2.1 Install the tools
 
-| Tool | Why | Check |
-|---|---|---|
-| Python 3.12+ | backend | `py --version` |
-| Node 22+ | frontend | `node --version` |
-| Docker Desktop (WSL 2 backend) | HA dev instance and image builds | `docker version` |
-| VS Code + the **Dev Containers** extension | the official HA dev environment runs in a devcontainer | |
-| Git | versioning | `git --version` |
-| A REST client in VS Code (for example the *REST Client* extension) | manual API tests in milestone 1 | |
+| Tool                                                               | Why                                                    | Check            |
+| ------------------------------------------------------------------ | ------------------------------------------------------ | ---------------- |
+| Python 3.12+                                                       | backend                                                | `py --version`   |
+| Node 22+                                                           | frontend                                               | `node --version` |
+| Docker Desktop (WSL 2 backend)                                     | HA dev instance and image builds                       | `docker version` |
+| VS Code + the **Dev Containers** extension                         | the official HA dev environment runs in a devcontainer |                  |
+| Git                                                                | versioning                                             | `git --version`  |
+| A REST client in VS Code (for example the _REST Client_ extension) | manual API tests in milestone 1                        |                  |
 
 ### 2.2 Create the project folder
 
@@ -330,14 +330,14 @@ Decisions, with reasons:
 - Dates are `YYYY-MM-DD` strings in the API (ISO 8601), a `date` column in the database. No time of day, so no time-zone bugs.
 - All routes start with `/api`, so they never collide with the static files that serve the React app.
 
-| Method and path | Body | Success | Errors |
-|---|---|---|---|
-| `GET /api/records?date_from=&date_to=` | | 200 list, sorted by date then id | 422 bad date |
-| `POST /api/records` | `{date, bags}` | 201 created record | 422 invalid |
-| `POST /api/records/bulk` | list of `{date, bags}` | 201 list | 422 invalid |
-| `PUT /api/records/{id}` | `{date, bags}` | 200 updated record | 404, 422 |
-| `DELETE /api/records/{id}` | | 204 | 404 |
-| `GET /api/health` | | 200 `{status: ok}` | |
+| Method and path                        | Body                   | Success                          | Errors       |
+| -------------------------------------- | ---------------------- | -------------------------------- | ------------ |
+| `GET /api/records?date_from=&date_to=` |                        | 200 list, sorted by date then id | 422 bad date |
+| `POST /api/records`                    | `{date, bags}`         | 201 created record               | 422 invalid  |
+| `POST /api/records/bulk`               | list of `{date, bags}` | 201 list                         | 422 invalid  |
+| `PUT /api/records/{id}`                | `{date, bags}`         | 200 updated record               | 404, 422     |
+| `DELETE /api/records/{id}`             |                        | 204                              | 404          |
+| `GET /api/health`                      |                        | 200 `{status: ok}`               |              |
 
 `PUT` replaces the whole record. For a two-field record this is fine. For bigger objects, whole-document `PUT` can overwrite a concurrent change; your lab file `_lab/src/concepts/lost-update-whole-document-put.ts` explores this problem.
 
@@ -627,7 +627,7 @@ Open `http://localhost:8000/docs`. A file `pellets.db` appears in the `backend` 
 
 Manual testing comes first, as planned. Do these four checks, and **write down what you see**; they become your regression checklist.
 
-**A. Swagger UI** (`http://localhost:8000/docs`): open `POST /api/records` → *Try it out* → run `{"date": "2026-01-10", "bags": 40}`. Expect 201 and a body with `id: 1`.
+**A. Swagger UI** (`http://localhost:8000/docs`): open `POST /api/records` → _Try it out_ → run `{"date": "2026-01-10", "bags": 40}`. Expect 201 and a body with `id: 1`.
 
 **B. A `.http` file** you can replay (VS Code REST Client):
 
@@ -881,7 +881,7 @@ npm install -D -E @playwright/experimental-ct-react@1.62.1 @playwright/test@1.62
 npx playwright install chromium
 ```
 
-**Install both Playwright packages at the same exact version.** The component-testing package provides the `playwright` command only when its twin `@playwright/test` is present at the same version. Without that, `npm run ct` can run a different Playwright and fail with *"did not expect test() to be called here"*. Your lab pins both at 1.62.1 for the same reason.
+**Install both Playwright packages at the same exact version.** The component-testing package provides the `playwright` command only when its twin `@playwright/test` is present at the same version. Without that, `npm run ct` can run a different Playwright and fail with _"did not expect test() to be called here"_. Your lab pins both at 1.62.1 for the same reason.
 
 The Vite template changes between versions. Keep the files it generated; apply only the changes shown below. Delete `src/App.css` and the `src/assets` folder.
 
@@ -935,7 +935,9 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    throw new Error(body?.detail ? JSON.stringify(body.detail) : `HTTP ${res.status}`);
+    throw new Error(
+      body?.detail ? JSON.stringify(body.detail) : `HTTP ${res.status}`,
+    );
   }
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
@@ -949,7 +951,8 @@ const json = (method: string, body: unknown): RequestInit => ({
 export const api = {
   list: () => request<PelletRecord[]>(BASE),
   create: (r: NewPelletRecord) => request<PelletRecord>(BASE, json("POST", r)),
-  update: (id: number, r: NewPelletRecord) => request<PelletRecord>(`${BASE}/${id}`, json("PUT", r)),
+  update: (id: number, r: NewPelletRecord) =>
+    request<PelletRecord>(`${BASE}/${id}`, json("PUT", r)),
   remove: (id: number) => request<void>(`${BASE}/${id}`, { method: "DELETE" }),
 };
 ```
@@ -1014,7 +1017,10 @@ export const toTime = (isoDate: string) => Date.parse(isoDate);
  * between two records, so we append a last point at `today` with the last value:
  * the step line then continues up to today.
  */
-export function toChartPoints(records: PelletRecord[], today: Date = new Date()): ChartPoint[] {
+export function toChartPoints(
+  records: PelletRecord[],
+  today: Date = new Date(),
+): ChartPoint[] {
   const points = records
     .map((r) => ({ t: toTime(r.date), bags: r.bags }))
     .sort((a, b) => a.t - b.t);
@@ -1028,7 +1034,12 @@ export function toChartPoints(records: PelletRecord[], today: Date = new Date())
 // timeZone "UTC" is needed: the timestamps are UTC midnight, and formatting
 // them in a negative-offset time zone would show the previous day.
 export const formatDate = (t: number) =>
-  new Date(t).toLocaleDateString("en-GB", { timeZone: "UTC", day: "2-digit", month: "short", year: "2-digit" });
+  new Date(t).toLocaleDateString("en-GB", {
+    timeZone: "UTC",
+    day: "2-digit",
+    month: "short",
+    year: "2-digit",
+  });
 ```
 
 Why the `timeZone: "UTC"` in `formatDate`? `Date.parse("2026-01-10")` is midnight **UTC**. Formatting it in a time zone west of UTC would show the previous day. Always format and parse a date-only value in the same zone.
@@ -1038,7 +1049,15 @@ The extra point at "today" makes the line continue to the present, because the i
 **`frontend/src/components/StockChart.tsx`**
 
 ```tsx
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { PelletRecord } from "../api";
 import { formatDate, toChartPoints } from "../chartData";
 
@@ -1052,9 +1071,16 @@ export function StockChart({ records }: Props) {
   const data = toChartPoints(records);
 
   return (
-    <div role="img" aria-label="Pellet stock over time" style={{ width: "100%", height: 320 }}>
+    <div
+      role="img"
+      aria-label="Pellet stock over time"
+      style={{ width: "100%", height: 320 }}
+    >
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 10, right: 20, bottom: 10, left: 0 }}>
+        <LineChart
+          data={data}
+          margin={{ top: 10, right: 20, bottom: 10, left: 0 }}
+        >
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis
             dataKey="t"
@@ -1063,9 +1089,19 @@ export function StockChart({ records }: Props) {
             domain={["dataMin", "dataMax"]}
             tickFormatter={formatDate}
           />
-          <YAxis allowDecimals={false} label={{ value: "Bags", angle: -90, position: "insideLeft" }} />
+          <YAxis
+            allowDecimals={false}
+            label={{ value: "Bags", angle: -90, position: "insideLeft" }}
+          />
           <Tooltip labelFormatter={(t) => formatDate(Number(t))} />
-          <Line type="stepAfter" dataKey="bags" name="Bags" stroke="#c2410c" strokeWidth={2} dot />
+          <Line
+            type="stepAfter"
+            dataKey="bags"
+            name="Bags"
+            stroke="#c2410c"
+            strokeWidth={2}
+            dot
+          />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -1115,7 +1151,11 @@ export function RecordForm({ onSubmit, disabled }: Props) {
     <form onSubmit={handleSubmit}>
       <label>
         Date
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <input
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
       </label>
       <label>
         Bags
@@ -1151,7 +1191,9 @@ type Props = {
 
 export function RecordTable({ records, onDelete }: Props) {
   // Newest first. [...records] copies the array: sort() mutates, and props must not be mutated.
-  const rows = [...records].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  const rows = [...records].sort(
+    (a, b) => b.date.localeCompare(a.date) || b.id - a.id,
+  );
 
   return (
     <table>
@@ -1168,7 +1210,10 @@ export function RecordTable({ records, onDelete }: Props) {
             <td>{formatDate(toTime(r.date))}</td>
             <td>{r.bags}</td>
             <td>
-              <button onClick={() => onDelete(r.id)} aria-label={`Delete record of ${r.date}`}>
+              <button
+                onClick={() => onDelete(r.id)}
+                aria-label={`Delete record of ${r.date}`}
+              >
                 Delete
               </button>
             </td>
@@ -1203,8 +1248,13 @@ export default function App() {
       {records && (
         <>
           <StockChart records={records} />
-          <RecordForm onSubmit={(r) => create.mutateAsync(r)} disabled={create.isPending} />
-          {create.error && <p role="alert">Could not save: {create.error.message}</p>}
+          <RecordForm
+            onSubmit={(r) => create.mutateAsync(r)}
+            disabled={create.isPending}
+          />
+          {create.error && (
+            <p role="alert">Could not save: {create.error.message}</p>
+          )}
           <RecordTable records={records} onDelete={(id) => remove.mutate(id)} />
         </>
       )}
@@ -1236,15 +1286,48 @@ createRoot(document.getElementById("root")!).render(
 **`frontend/src/index.css`**
 
 ```css
-:root { font-family: system-ui, sans-serif; }
-body { margin: 0; }
-main { max-width: 760px; margin: 0 auto; padding: 16px; }
-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 16px 0; }
-label { display: flex; flex-direction: column; font-size: 14px; gap: 4px; }
-input, button { font-size: 16px; padding: 6px 8px; }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #ddd; }
-[role="alert"] { color: #b91c1c; }
+:root {
+  font-family: system-ui, sans-serif;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px;
+}
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin: 16px 0;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  gap: 4px;
+}
+input,
+button {
+  font-size: 16px;
+  padding: 6px 8px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid #ddd;
+}
+[role="alert"] {
+  color: #b91c1c;
+}
 ```
 
 ### 4.6 Run it against the real backend
@@ -1309,7 +1392,9 @@ import "../src/index.css";
 // Every mounted component gets a fresh QueryClient with retries disabled,
 // otherwise a failing request is retried 3 times and the error state appears late.
 beforeMount(async ({ App }) => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return (
     <QueryClientProvider client={client}>
       <App />
@@ -1342,7 +1427,10 @@ test("sorts by date and extends the last value up to today", () => {
 });
 
 test("does not add a point when the last record is today", () => {
-  const points = toChartPoints([{ id: 1, date: "2026-03-01", bags: 5 }], new Date("2026-03-01T08:00:00Z"));
+  const points = toChartPoints(
+    [{ id: 1, date: "2026-03-01", bags: 5 }],
+    new Date("2026-03-01T08:00:00Z"),
+  );
   expect(points).toHaveLength(1);
 });
 ```
@@ -1374,7 +1462,9 @@ test("draws the chart when there are records", async ({ mount }) => {
     </div>,
   );
 
-  await expect(component.getByRole("img", { name: "Pellet stock over time" })).toBeVisible();
+  await expect(
+    component.getByRole("img", { name: "Pellet stock over time" }),
+  ).toBeVisible();
   await expect(component.locator(".recharts-line-curve")).toBeVisible();
   // one dot per record + one for the "extended to today" point
   await expect(component.locator(".recharts-line-dots circle")).toHaveCount(4);
@@ -1392,23 +1482,31 @@ import { RecordForm } from "../src/components/RecordForm";
 
 test("submits the date and the number of bags", async ({ mount }) => {
   const submitted: NewPelletRecord[] = [];
-  const component = await mount(<RecordForm onSubmit={(r) => void submitted.push(r)} />);
+  const component = await mount(
+    <RecordForm onSubmit={(r) => void submitted.push(r)} />,
+  );
 
   await component.getByLabel("Date").fill("2026-02-14");
   await component.getByLabel("Bags").fill("12.5");
   await component.getByRole("button", { name: "Add record" }).click();
 
-  await expect.poll(() => submitted).toEqual([{ date: "2026-02-14", bags: 12.5 }]);
+  await expect
+    .poll(() => submitted)
+    .toEqual([{ date: "2026-02-14", bags: 12.5 }]);
   await expect(component.getByLabel("Bags")).toHaveValue("");
 });
 
 test("refuses an empty number of bags", async ({ mount }) => {
   const submitted: NewPelletRecord[] = [];
-  const component = await mount(<RecordForm onSubmit={(r) => void submitted.push(r)} />);
+  const component = await mount(
+    <RecordForm onSubmit={(r) => void submitted.push(r)} />,
+  );
 
   await component.getByRole("button", { name: "Add record" }).click();
 
-  await expect(component.getByRole("alert")).toHaveText("Enter a number of bags (0 or more).");
+  await expect(component.getByRole("alert")).toHaveText(
+    "Enter a number of bags (0 or more).",
+  );
   expect(submitted).toHaveLength(0);
 });
 ```
@@ -1422,7 +1520,10 @@ import { expect, test } from "@playwright/experimental-ct-react";
 import type { PelletRecord } from "../src/api";
 import App from "../src/App";
 
-test("loads records, adds one and deletes one (API mocked)", async ({ mount, page }) => {
+test("loads records, adds one and deletes one (API mocked)", async ({
+  mount,
+  page,
+}) => {
   // A tiny in-memory fake of the backend.
   let nextId = 3;
   let db: PelletRecord[] = [
@@ -1448,7 +1549,9 @@ test("loads records, adds one and deletes one (API mocked)", async ({ mount, pag
 
   const component = await mount(<App />);
 
-  await expect(component.getByRole("img", { name: "Pellet stock over time" })).toBeVisible();
+  await expect(
+    component.getByRole("img", { name: "Pellet stock over time" }),
+  ).toBeVisible();
   await expect(component.getByRole("row")).toHaveCount(3); // header + 2
 
   await component.getByLabel("Date").fill("2026-02-01");
@@ -1456,16 +1559,22 @@ test("loads records, adds one and deletes one (API mocked)", async ({ mount, pag
   await component.getByRole("button", { name: "Add record" }).click();
   await expect(component.getByRole("row")).toHaveCount(4);
 
-  await component.getByRole("button", { name: "Delete record of 2026-01-01" }).click();
+  await component
+    .getByRole("button", { name: "Delete record of 2026-01-01" })
+    .click();
   await expect(component.getByRole("row")).toHaveCount(3);
 });
 
 test("shows an error when the API is down", async ({ mount, page }) => {
-  await page.route("**/api/records", (route) => route.fulfill({ status: 500, json: { detail: "boom" } }));
+  await page.route("**/api/records", (route) =>
+    route.fulfill({ status: 500, json: { detail: "boom" } }),
+  );
 
   const component = await mount(<App />);
 
-  await expect(component.getByRole("alert")).toContainText("Could not load records");
+  await expect(component.getByRole("alert")).toContainText(
+    "Could not load records",
+  );
 });
 ```
 
@@ -1494,7 +1603,7 @@ Component tests do not run the TypeScript compiler; run `npm run typecheck` sepa
 
 📚 Your notes: `React/React.md › Deploying React Apps › Building the App` (L1905): the `npm run build` output is a folder of static files. Nothing else here is in your notes: Docker and HA app configuration are new.
 
-**Missing knowledge: the multi-stage Dockerfile.** A Dockerfile builds an image in layers. A *multi-stage* build uses several `FROM` blocks: stage 1 has Node and builds the React app; stage 2 is a small Python image that copies only the build output (`dist`) from stage 1. The final image has no Node and no `node_modules`.
+**Missing knowledge: the multi-stage Dockerfile.** A Dockerfile builds an image in layers. A _multi-stage_ build uses several `FROM` blocks: stage 1 has Node and builds the React app; stage 2 is a small Python image that copies only the build output (`dist`) from stage 1. The final image has no Node and no `node_modules`.
 
 ### 5.1 The Dockerfile ⚠
 
@@ -1612,7 +1721,12 @@ http
     }
     // Like the real ingress: strip the prefix, add X-Ingress-Path.
     const upstream = http.request(
-      { ...TARGET, path: req.url.slice(PREFIX.length), method: req.method, headers: { ...req.headers, "x-ingress-path": PREFIX } },
+      {
+        ...TARGET,
+        path: req.url.slice(PREFIX.length),
+        method: req.method,
+        headers: { ...req.headers, "x-ingress-path": PREFIX },
+      },
       (up) => {
         res.writeHead(up.statusCode ?? 502, up.headers);
         up.pipe(res);
@@ -1624,7 +1738,9 @@ http
     });
     req.pipe(upstream);
   })
-  .listen(8123, () => console.log(`Fake ingress on http://localhost:8123${PREFIX}/`));
+  .listen(8123, () =>
+    console.log(`Fake ingress on http://localhost:8123${PREFIX}/`),
+  );
 ```
 
 ```powershell
@@ -1670,7 +1786,9 @@ const APP_URL = process.env.APP_URL ?? "http://localhost:8000/";
 
 test("add a record, see it in the table, delete it", async ({ page }) => {
   await page.goto(APP_URL);
-  await expect(page.getByRole("heading", { name: "Pellet stock" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Pellet stock" }),
+  ).toBeVisible();
 
   await page.getByLabel("Date").fill("2026-05-01");
   await page.getByLabel("Bags").fill("33");
@@ -1678,9 +1796,13 @@ test("add a record, see it in the table, delete it", async ({ page }) => {
 
   const row = page.getByRole("row", { name: /33/ });
   await expect(row).toBeVisible();
-  await expect(page.getByRole("img", { name: "Pellet stock over time" })).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "Pellet stock over time" }),
+  ).toBeVisible();
 
-  await page.getByRole("button", { name: "Delete record of 2026-05-01" }).click();
+  await page
+    .getByRole("button", { name: "Delete record of 2026-05-01" })
+    .click();
   await expect(row).toHaveCount(0);
 });
 ```
@@ -1716,16 +1838,16 @@ This follows the official page "Local app testing" of the HA developer docs (App
 1. In VS Code install the **Dev Containers** extension.
 2. From the repository `home-assistant/devcontainer` on GitHub, copy `apps/devcontainer.json` to `.devcontainer/devcontainer.json` in your project, and `apps/tasks.json` to `.vscode/tasks.json`.
 3. Open the project root folder in VS Code, then run **Dev Containers: Rebuild and Reopen in Container** (Command Palette). The first run is slow.
-4. Run the task **Start Home Assistant** (*Terminal → Run Task*). It bootstraps a Supervisor and a Home Assistant.
+4. Run the task **Start Home Assistant** (_Terminal → Run Task_). It bootstraps a Supervisor and a Home Assistant.
 5. Open `http://localhost:7123/` and complete the HA onboarding (create a test user).
 
 Apps found in the **root folder of the repository** show up automatically in the **Local Apps** repository of that dev instance. Your project root has a `config.yaml`, so it is found.
 
 ### 6.2 Install the skeleton (milestone 0) or the app ⚠
 
-In the dev HA: *Settings → Apps* (formerly *Add-ons*) → the app store → find **Local Apps** → *Pellet tracker* → *Install*. The official page does not spell out the exact clicks, and menu labels move between releases. If the app does not appear, reload the store (the three-dots menu of the store has a *Check for updates* entry) and check the Supervisor log.
+In the dev HA: _Settings → Apps_ (formerly _Add-ons_) → the app store → find **Local Apps** → _Pellet tracker_ → _Install_. The official page does not spell out the exact clicks, and menu labels move between releases. If the app does not appear, reload the store (the three-dots menu of the store has a _Check for updates_ entry) and check the Supervisor log.
 
-Then on the app page: *Start*, switch on **Show in sidebar**, open it from the sidebar. After your changes, use *Rebuild* on the app page to rebuild from your folder.
+Then on the app page: _Start_, switch on **Show in sidebar**, open it from the sidebar. After your changes, use _Rebuild_ on the app page to rebuild from your folder.
 
 The **Log** tab of the app shows its `stdout` and `stderr`. This is where a Python traceback appears. Learn this tab early.
 
@@ -1741,13 +1863,13 @@ Go through the checklist of milestone 1 again, but in the HA panel this time, an
 
 ### 6.4 Debugging tips
 
-| Symptom | Likely cause |
-|---|---|
-| Blank panel, assets 404 in the browser network tab | Absolute URLs: Vite `base` or a `/` in a `fetch` |
-| The panel shows `{"detail":"Forbidden"}` | `INGRESS_ONLY` is on but the caller is not `172.30.32.2` (running outside HA?) |
-| App does not start, log shows `ModuleNotFoundError` | A dependency missing from `requirements.txt` |
-| Changes not visible | You did not rebuild, or the browser cached the old assets (hard reload) |
-| Data lost after rebuild | The database is not in `/data` |
+| Symptom                                             | Likely cause                                                                   |
+| --------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Blank panel, assets 404 in the browser network tab  | Absolute URLs: Vite `base` or a `/` in a `fetch`                               |
+| The panel shows `{"detail":"Forbidden"}`            | `INGRESS_ONLY` is on but the caller is not `172.30.32.2` (running outside HA?) |
+| App does not start, log shows `ModuleNotFoundError` | A dependency missing from `requirements.txt`                                   |
+| Changes not visible                                 | You did not rebuild, or the browser cached the old assets (hard reload)        |
+| Data lost after rebuild                             | The database is not in `/data`                                                 |
 
 ### Checkpoint 4
 
@@ -1766,7 +1888,7 @@ Nabu Casa is the remote-access service and the device maker. Your app runs **on 
 
 ### 7.1 Before you start
 
-- [ ] A **full HA backup** exists (*Settings → System → Backups*). If something goes wrong, you restore this.
+- [ ] A **full HA backup** exists (_Settings → System → Backups_). If something goes wrong, you restore this.
 - [ ] The app folder is clean: no `node_modules`, `.venv`, `dist`, `*.db` (the `.dockerignore` handles the image, but you copy the folder yourself).
 - [ ] `version` in `config.yaml` is what you want (`0.1.0`).
 
@@ -1782,11 +1904,11 @@ Copy these only: `config.yaml`, `Dockerfile`, `.dockerignore`, `backend/` (witho
 
 ### 7.3 Install and start ⚠
 
-*Settings → Apps → app store → Local Apps → Pellet tracker → Install*. The first build compiles the frontend on the device: on a small ARM device expect several minutes, and the device needs internet access during this build (npm and pip packages).
+_Settings → Apps → app store → Local Apps → Pellet tracker → Install_. The first build compiles the frontend on the device: on a small ARM device expect several minutes, and the device needs internet access during this build (npm and pip packages).
 
 If you prefer not to build Node on the device, build `frontend/dist` on your PC and replace the Node stage of the Dockerfile with `COPY frontend/dist ./static`.
 
-Then *Start*, switch on **Show in sidebar** and **Start on boot**, and open the **Log**.
+Then _Start_, switch on **Show in sidebar** and **Start on boot**, and open the **Log**.
 
 ### 7.4 Import your data
 
@@ -1794,16 +1916,16 @@ Use the **Import CSV** button from the exercise in section 4.6, or add the recor
 
 ### 7.5 Test on the phone
 
-- [ ] Open the HA companion app: the *Pellets* entry is in the sidebar. Open it.
+- [ ] Open the HA companion app: the _Pellets_ entry is in the sidebar. Open it.
 - [ ] Add a record on the phone; see it on the web UI.
 - [ ] Switch the phone off Wi-Fi (mobile data): it still works (through Nabu Casa).
-- [ ] *Settings → System → Backups* → create a backup; the app data (`/data`) is part of it (the default `backup: hot` keeps the app running during backup).
+- [ ] _Settings → System → Backups_ → create a backup; the app data (`/data`) is part of it (the default `backup: hot` keeps the app running during backup).
 
 By default the sidebar entry is shown only to **admin** users (`panel_admin` is true by default). Set `panel_admin: false` in `config.yaml` if other household members must see it.
 
 ### 7.6 Update and rollback
 
-- **Update:** change the code, bump `version` in `config.yaml` (for example `0.1.1`), copy the files again, and use the *Update* (or *Rebuild*) button of the app. The database in `/data` is kept.
+- **Update:** change the code, bump `version` in `config.yaml` (for example `0.1.1`), copy the files again, and use the _Update_ (or _Rebuild_) button of the app. The database in `/data` is kept.
 - **Rollback:** restore the backup of 7.1, or copy the previous version of the folder back, bump to a higher `version`, and update.
 
 ### Checkpoint 5
@@ -2014,7 +2136,7 @@ def test_publish_posts_the_state(db, monkeypatch):
 
 ### 8.3 Use the sensor ⚠
 
-After a restart of the app, *Developer tools → States* should list `sensor.pellet_bags`.
+After a restart of the app, _Developer tools → States_ should list `sensor.pellet_bags`.
 
 A low-stock notification (replace the notify service with the one of your phone; it is named `notify.mobile_app_<your_phone>`):
 
@@ -2031,7 +2153,7 @@ actions:
       message: "Only {{ states('sensor.pellet_bags') }} bags left"
 ```
 
-For a dashboard use a *Sensor* or *Gauge* card, or a history graph card.
+For a dashboard use a _Sensor_ or _Gauge_ card, or a history graph card.
 
 ### 8.4 Limits to know
 
@@ -2043,7 +2165,7 @@ A state written through the REST API is not a registered entity: it has no uniqu
 ### Checkpoint 6
 
 - [ ] `pytest` passes, including the new tests.
-- [ ] The sensor shows the latest stock in *Developer tools → States* after adding a record.
+- [ ] The sensor shows the latest stock in _Developer tools → States_ after adding a record.
 - [ ] The low-stock automation fires when you lower the stock under the threshold.
 
 ---
@@ -2215,7 +2337,7 @@ cd backend
 python -m scripts.sqlite_to_postgres sqlite:///./pellets.db postgresql+psycopg://pellet:pellet@localhost:5432/pellet
 ```
 
-**The pitfall.** Inserting rows with explicit ids does **not** advance the sequence behind the `id` column. The sequence is still at 1, so the first `POST` after migration tries to use `id = 1` and fails with *duplicate key* (the API returns a 500). This was reproduced while writing the tutorial. The `setval(...)` call fixes it. Check it: after migration, create a record through the API; its id must be higher than all the imported ones. That is `PostgreSQL.md › Setting a sequence current value` (L1424) applied to a real problem.
+**The pitfall.** Inserting rows with explicit ids does **not** advance the sequence behind the `id` column. The sequence is still at 1, so the first `POST` after migration tries to use `id = 1` and fails with _duplicate key_ (the API returns a 500). This was reproduced while writing the tutorial. The `setval(...)` call fixes it. Check it: after migration, create a record through the API; its id must be higher than all the imported ones. That is `PostgreSQL.md › Setting a sequence current value` (L1424) applied to a real problem.
 
 ### 9.6 Postgres in production ⚠
 
@@ -2293,8 +2415,8 @@ Keep `CHANGELOG.md` in the app folder (HA shows it on the app page), and bump `v
 
 ### Checkpoint 8
 
-- [ ] `tools/test-all.ps1` is green.
-- [ ] CI is green on a pull request.
+- [x] `tools/test-all.ps1` is green.
+- [x] CI is green on a pull request.
 - [ ] You restored a backup in the dev HA and saw your data come back.
 
 ---
@@ -2303,85 +2425,85 @@ Keep `CHANGELOG.md` in the app folder (HA shows it on the app page), and bump `v
 
 The architecture (an API owning its data, a React UI, optional HA hooks) accommodates all of these without restructuring. For each: what to add, and which of your notes to reread.
 
-| Idea | Design sketch | Your notes |
-|---|---|---|
-| **Consumption per day** | Derive from consecutive records: a decrease between two records is consumption, an increase is a refill. Do it in SQL with window functions (`LAG`) or in Python. Expose `GET /api/stats`. Show as a second chart | `PostgreSQL.md › Aggregation` (L1676), `› Date and time functions` (L1776) |
-| **Days left forecast** | Average daily consumption of the last N days, then `current / rate`. Publish a second sensor `sensor.pellet_days_left` | |
-| **Edit a record** | A `useUpdateRecord` mutation plus an edit row in the table. Optimistic updates for a snappy feel | `React.md › Optimistic Updating` (L2162) |
-| **Several inventories** (pellets, firewood, oil) | An `items` table and a foreign key `item_id` on `records`; a selector in the UI | `PostgreSQL.md › FOREIGN KEY constraint` (L1189) |
-| **Per-user features** | Ingress sends the HA user in headers (such as `X-Remote-User-Id`; check the current docs). Store who added a record | |
-| **Notifications** | Move the low-stock logic from an HA automation to the app, or keep the automation: the sensor is the contract | |
-| **Weather correlation** | Join daily consumption with outdoor temperature read from an HA entity through the Supervisor API | |
-| **A proper HA integration** | A custom integration (Python) in HACS gives a config flow and registered entities; the same API and UI can be reused | |
-| **Error boundaries and offline** | An error boundary around the chart; retry and cache policy | `React.md › Error Boundaries` (L1551) |
+| Idea                                             | Design sketch                                                                                                                                                                                                     | Your notes                                                                 |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Consumption per day**                          | Derive from consecutive records: a decrease between two records is consumption, an increase is a refill. Do it in SQL with window functions (`LAG`) or in Python. Expose `GET /api/stats`. Show as a second chart | `PostgreSQL.md › Aggregation` (L1676), `› Date and time functions` (L1776) |
+| **Days left forecast**                           | Average daily consumption of the last N days, then `current / rate`. Publish a second sensor `sensor.pellet_days_left`                                                                                            |                                                                            |
+| **Edit a record**                                | A `useUpdateRecord` mutation plus an edit row in the table. Optimistic updates for a snappy feel                                                                                                                  | `React.md › Optimistic Updating` (L2162)                                   |
+| **Several inventories** (pellets, firewood, oil) | An `items` table and a foreign key `item_id` on `records`; a selector in the UI                                                                                                                                   | `PostgreSQL.md › FOREIGN KEY constraint` (L1189)                           |
+| **Per-user features**                            | Ingress sends the HA user in headers (such as `X-Remote-User-Id`; check the current docs). Store who added a record                                                                                               |                                                                            |
+| **Notifications**                                | Move the low-stock logic from an HA automation to the app, or keep the automation: the sensor is the contract                                                                                                     |                                                                            |
+| **Weather correlation**                          | Join daily consumption with outdoor temperature read from an HA entity through the Supervisor API                                                                                                                 |                                                                            |
+| **A proper HA integration**                      | A custom integration (Python) in HACS gives a config flow and registered entities; the same API and UI can be reused                                                                                              |                                                                            |
+| **Error boundaries and offline**                 | An error boundary around the chart; retry and cache policy                                                                                                                                                        | `React.md › Error Boundaries` (L1551)                                      |
 
 ---
 
 ## Appendix A. Troubleshooting
 
-| Problem | Cause and fix |
-|---|---|
-| `npm run ct`: *Playwright Test did not expect test() to be called here* | Two Playwright versions. Install `@playwright/experimental-ct-react` and `@playwright/test` at the same exact version (4.1) |
-| Chart test finds no `.recharts-line-curve` | The `ResponsiveContainer` parent has no width. Wrap in a `div` with a fixed width in the test |
-| Page loads but data does not, behind ingress | A `fetch("/api/...")` with a leading slash, or Vite `base` is not `"./"` |
-| 403 `Forbidden` from the container | `INGRESS_ONLY=true` and the caller is not `172.30.32.2`. Expected outside HA; use `-e INGRESS_ONLY=false` locally |
-| `/docs` blank or 404 behind ingress | Expected; use `/docs` on `localhost:8000` only |
-| `sqlite3.ProgrammingError: SQLite objects created in a thread...` | `check_same_thread: False` is missing in `db.py` |
-| Duplicate key on the first POST after migrating to Postgres | The sequence was not moved. Run the `setval` of section 9.5 |
-| PowerShell: `curl` prints a security prompt or odd output | In PowerShell, `curl` is an alias. Use `curl.exe` |
-| `.venv\Scripts\Activate.ps1` blocked | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
-| A date shows one day off in the chart | Parsed as UTC but formatted in local time. Format with `timeZone: "UTC"` (4.4) |
-| App starts then stops immediately | Read the app **Log** in HA. Usually a missing dependency or a wrong `CMD` |
-| Data lost on update | The database file is not under `/data` |
+| Problem                                                                 | Cause and fix                                                                                                               |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `npm run ct`: _Playwright Test did not expect test() to be called here_ | Two Playwright versions. Install `@playwright/experimental-ct-react` and `@playwright/test` at the same exact version (4.1) |
+| Chart test finds no `.recharts-line-curve`                              | The `ResponsiveContainer` parent has no width. Wrap in a `div` with a fixed width in the test                               |
+| Page loads but data does not, behind ingress                            | A `fetch("/api/...")` with a leading slash, or Vite `base` is not `"./"`                                                    |
+| 403 `Forbidden` from the container                                      | `INGRESS_ONLY=true` and the caller is not `172.30.32.2`. Expected outside HA; use `-e INGRESS_ONLY=false` locally           |
+| `/docs` blank or 404 behind ingress                                     | Expected; use `/docs` on `localhost:8000` only                                                                              |
+| `sqlite3.ProgrammingError: SQLite objects created in a thread...`       | `check_same_thread: False` is missing in `db.py`                                                                            |
+| Duplicate key on the first POST after migrating to Postgres             | The sequence was not moved. Run the `setval` of section 9.5                                                                 |
+| PowerShell: `curl` prints a security prompt or odd output               | In PowerShell, `curl` is an alias. Use `curl.exe`                                                                           |
+| `.venv\Scripts\Activate.ps1` blocked                                    | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`                                                                       |
+| A date shows one day off in the chart                                   | Parsed as UTC but formatted in local time. Format with `timeZone: "UTC"` (4.4)                                              |
+| App starts then stops immediately                                       | Read the app **Log** in HA. Usually a missing dependency or a wrong `CMD`                                                   |
+| Data lost on update                                                     | The database file is not under `/data`                                                                                      |
 
 ## Appendix B. `config.yaml` keys used
 
 Taken from the HA app configuration docs:
 
-| Key | Value here | Meaning |
-|---|---|---|
-| `name`, `description` | text | Shown in the HA UI |
-| `version` | `"0.1.0"` | Bump it to get an update. Quote it so YAML keeps it a string |
-| `slug` | `pellet_tracker` | Unique id. Must match the folder name you use |
-| `arch` | `aarch64`, `amd64` | CPU types supported. A Nabu Casa Green/Yellow is `aarch64` |
-| `startup` | `application` | Start order group. `application` starts last |
-| `boot` | `auto` | Start with HA |
-| `ingress` | `true` | Enables the panel through ingress |
-| `ingress_port` | `8099` | The port your server listens on. 8099 is the default |
-| `panel_icon`, `panel_title` | `mdi:fire`, `Pellets` | Sidebar entry. Icons are from the Material Design Icons set |
-| `panel_admin` | default `true` | Only admins see the entry. Set `false` for everybody |
-| `homeassistant_api` | `true` (milestone 6) | Lets the app call HA at `http://supervisor/core/api/` with `SUPERVISOR_TOKEN` |
-| `backup` | default `hot` | Backed up while running. `cold` stops the app first |
-| `init` | default `true` | Leave as is with a plain Python image. Set `false` only with images that have their own init (s6) |
-| `options`, `schema` | not used | A configuration form for the user; the values arrive in `/data/options.json` |
+| Key                         | Value here            | Meaning                                                                                           |
+| --------------------------- | --------------------- | ------------------------------------------------------------------------------------------------- |
+| `name`, `description`       | text                  | Shown in the HA UI                                                                                |
+| `version`                   | `"0.1.0"`             | Bump it to get an update. Quote it so YAML keeps it a string                                      |
+| `slug`                      | `pellet_tracker`      | Unique id. Must match the folder name you use                                                     |
+| `arch`                      | `aarch64`, `amd64`    | CPU types supported. A Nabu Casa Green/Yellow is `aarch64`                                        |
+| `startup`                   | `application`         | Start order group. `application` starts last                                                      |
+| `boot`                      | `auto`                | Start with HA                                                                                     |
+| `ingress`                   | `true`                | Enables the panel through ingress                                                                 |
+| `ingress_port`              | `8099`                | The port your server listens on. 8099 is the default                                              |
+| `panel_icon`, `panel_title` | `mdi:fire`, `Pellets` | Sidebar entry. Icons are from the Material Design Icons set                                       |
+| `panel_admin`               | default `true`        | Only admins see the entry. Set `false` for everybody                                              |
+| `homeassistant_api`         | `true` (milestone 6)  | Lets the app call HA at `http://supervisor/core/api/` with `SUPERVISOR_TOKEN`                     |
+| `backup`                    | default `hot`         | Backed up while running. `cold` stops the app first                                               |
+| `init`                      | default `true`        | Leave as is with a plain Python image. Set `false` only with images that have their own init (s6) |
+| `options`, `schema`         | not used              | A configuration form for the user; the values arrive in `/data/options.json`                      |
 
 ## Appendix C. Cheat sheet
 
-| Task | Command |
-|---|---|
-| Activate the venv | `.venv\Scripts\Activate.ps1` |
-| Run the API (reload on save) | `uvicorn app.main:app --reload` |
-| Run backend tests | `pytest`, `pytest -x`, `pytest -k name` |
-| Tests on Postgres | `$env:TEST_DATABASE_URL="postgresql+psycopg://..."; pytest` |
-| Run the UI in dev | `npm run dev` (needs the API on :8000) |
-| Component tests | `npm run ct`, `npm run ct -- tests-ct/File.spec.tsx`, `-- --headed -g "name"` |
-| Type-check, build | `npm run typecheck`, `npm run build` |
-| End-to-end test | `npm run e2e` (the API serves the built UI on :8000) |
-| Fake ingress | `node tools\fake-ingress.mjs`, open `http://localhost:8123/api/hassio_ingress/fake-token/` |
-| Build and run the image | `docker build -t local/pellet-tracker .` then `docker run --rm -p 8099:8099 -e INGRESS_ONLY=false -v ${PWD}/.data:/data local/pellet-tracker` |
-| Start dev HA | VS Code task **Start Home Assistant**, then `http://localhost:7123` |
+| Task                         | Command                                                                                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Activate the venv            | `.venv\Scripts\Activate.ps1`                                                                                                                  |
+| Run the API (reload on save) | `uvicorn app.main:app --reload`                                                                                                               |
+| Run backend tests            | `pytest`, `pytest -x`, `pytest -k name`                                                                                                       |
+| Tests on Postgres            | `$env:TEST_DATABASE_URL="postgresql+psycopg://..."; pytest`                                                                                   |
+| Run the UI in dev            | `npm run dev` (needs the API on :8000)                                                                                                        |
+| Component tests              | `npm run ct`, `npm run ct -- tests-ct/File.spec.tsx`, `-- --headed -g "name"`                                                                 |
+| Type-check, build            | `npm run typecheck`, `npm run build`                                                                                                          |
+| End-to-end test              | `npm run e2e` (the API serves the built UI on :8000)                                                                                          |
+| Fake ingress                 | `node tools\fake-ingress.mjs`, open `http://localhost:8123/api/hassio_ingress/fake-token/`                                                    |
+| Build and run the image      | `docker build -t local/pellet-tracker .` then `docker run --rm -p 8099:8099 -e INGRESS_ONLY=false -v ${PWD}/.data:/data local/pellet-tracker` |
+| Start dev HA                 | VS Code task **Start Home Assistant**, then `http://localhost:7123`                                                                           |
 
 ## Appendix D. Map of your notes used by this tutorial
 
-| Chapter | Notes file › section (line) |
-|---|---|
-| 1.2 Python primer | `Typescript.md` › Getting Started (L4), Classes (L381), Decorators (L1236), Modules (L1498), throw-try-catch (L320) |
-| 1.3 FastAPI | `Typescript.md` › NodeJs and Typescript (L1888), Adding endpoints (L1957), Testing the Server (L2037) |
-| 1.4, 3, 9 database | `PostgreSQL.md` › Data types (L352), Constraints (L977), PRIMARY KEY (L1109), FOREIGN KEY (L1189), CHECK (L1261), Sequences (L1331), Aggregation (L1676), Date and time functions (L1776) |
-| 1.5 pytest | `Playwright.md` › Fixtures (L96), Structure of a Spec File (L159), Before and After Hooks (L189) |
+| Chapter                | Notes file › section (line)                                                                                                                                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.2 Python primer      | `Typescript.md` › Getting Started (L4), Classes (L381), Decorators (L1236), Modules (L1498), throw-try-catch (L320)                                                                                                                                |
+| 1.3 FastAPI            | `Typescript.md` › NodeJs and Typescript (L1888), Adding endpoints (L1957), Testing the Server (L2037)                                                                                                                                              |
+| 1.4, 3, 9 database     | `PostgreSQL.md` › Data types (L352), Constraints (L977), PRIMARY KEY (L1109), FOREIGN KEY (L1189), CHECK (L1261), Sequences (L1331), Aggregation (L1676), Date and time functions (L1776)                                                          |
+| 1.5 pytest             | `Playwright.md` › Fixtures (L96), Structure of a Spec File (L159), Before and After Hooks (L189)                                                                                                                                                   |
 | 4 TypeScript and React | `Typescript.md` › Vite (L1569), React and Typescript (L1677), utility types (L1231), Generic Types (L908); `React.md` › controlled component (L468), useEffect (L1164), Sending Http request (L1588), Custom Hooks (L1806), Tanstack Query (L1919) |
-| 4.7, 5.5 Playwright | `Playwright.md` › Setup (L3), Component testing commands (L31), Locators (L440), getByRole (L442), Assertions (L686), Typing and Keyboard (L735) |
-| Labs | `_lab/playwright-ct.config.ts`, `_lab/tests-ct/README.md`, `_lab/src/concepts/query-default-retry.ts`, `_lab/src/concepts/lost-update-whole-document-put.ts` |
+| 4.7, 5.5 Playwright    | `Playwright.md` › Setup (L3), Component testing commands (L31), Locators (L440), getByRole (L442), Assertions (L686), Typing and Keyboard (L735)                                                                                                   |
+| Labs                   | `_lab/playwright-ct.config.ts`, `_lab/tests-ct/README.md`, `_lab/src/concepts/query-default-retry.ts`, `_lab/src/concepts/lost-update-whole-document-put.ts`                                                                                       |
 
 **Not in your notes yet** (candidates for new chapters, after you do this tutorial): Python basics, FastAPI, Pydantic, SQLAlchemy, pytest, Docker, Recharts, Home Assistant apps. Your `_index/gaps.md` is the place to log them.
 
