@@ -1,7 +1,7 @@
 import { NewInventoryContributionForm } from "./components/NewInventoryContributionForm";
 import { InventoryChart } from "./components/InventoryChart";
 import { useCreateInventoryContribution, useInventory } from "./hooks/hooks";
-import { ImportInventoryContributionInput } from "./components/ImportInventoryContributionInput";
+import { ImportInventoryContributionInput } from "./components/ImportInventoryContributionInput/ImportInventoryContributionInput";
 import { useCreateInventoryContributions } from "./hooks/useCreateInventoryContributions";
 import { InventoryContributionPagedTable } from "./components/InventoryContributionPagedTable";
 

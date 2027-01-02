@@ -1,0 +1,46 @@
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.btn-import-file {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background-color: #f0f0f0;
+  color: #222;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+/* hover */
+.visually-hidden:not(:disabled) + .btn-import-file:hover {
+  background-color: #e0e0e0;
+  border-color: #555;
+}
+
+/* Click */
+.visually-hidden:not(:disabled) + .btn-import-file:active {
+  background-color: #cfcfcf;
+  transform: translateY(1px);
+}
+
+/* focus with keyboard */
+.visually-hidden:focus-visible + .btn-import-file {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px;
+}
+
+/* deactivated */
+.visually-hidden:disabled + .btn-import-file {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
