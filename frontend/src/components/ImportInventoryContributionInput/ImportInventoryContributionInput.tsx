@@ -1,3 +1,5 @@
+import "./ImportInventoryContributionInput.css";
+
 type Props = {
   onFileSelected: (file: File) => void;
   disable: boolean;
@@ -15,11 +17,18 @@ export function ImportInventoryContributionInput({
   }
 
   return (
-    <input
-      type="file"
-      onChange={handleChange}
-      disabled={disable}
-      accept=".csv"
-    />
+    <>
+      <input
+        type="file"
+        className="visually-hidden"
+        id="import-file"
+        onChange={handleChange}
+        disabled={disable}
+        accept=".csv"
+      />
+      <label htmlFor="import-file" className="btn-import-file">
+        Import
+      </label>
+    </>
   );
 }
